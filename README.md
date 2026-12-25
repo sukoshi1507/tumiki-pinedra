@@ -4,7 +4,23 @@
 
 ![Two moments of the game](screenshot.png)
 
-*Pictures from the same code built for the PC.*
+*Pictures from the same code built for the PC. [En français plus bas.](#en-français)*
+
+It is not part of Pinedra Collection and not made by ABA Games: please report problems with it [here](https://github.com/sukoshi1507/tumiki-pinedra/issues).
+
+## Installing
+
+You need a MiSTer with Pinedra Collection installed and set up (`pinedra_setup` run once).
+
+**With update_all** (keeps it up to date):
+
+1. Download [`downloader_tumiki_pinedra.ini`](https://github.com/sukoshi1507/tumiki-pinedra/releases/latest/download/downloader_tumiki_pinedra.ini) into the SD card's top folder, next to `downloader.ini`.
+2. Run `update_all`.
+3. In MiSTer's menu: **Pinedra Collection**, then **TUMIKI Fighters**.
+
+**By hand:** unpack the zip of the [latest release](https://github.com/sukoshi1507/tumiki-pinedra/releases/latest) into the SD card's top folder.
+
+Pinedra Collection's own page of games does not show TUMIKI Fighters: start it from MiSTer's menu.
 
 ## Playing
 
@@ -21,6 +37,14 @@ Shoot the toys down, catch their pieces: they stick to your plane and shoot with
 
 An extra plane comes at 200,000 points, then at 500,000 and every 500,000 after that. The scores (`tf.prf`) are kept in `games/pinedra/tumiki`, on the drive Pinedra Collection uses for its games.
 
+## Tested
+
+Early version: on one MiSTer it starts, loads its barrages and closes properly. The pad, the first stage and the saved scores were checked with the PC build. How smooth it is in play, other MiSTers, processor speeds, 15 kHz CRTs and resolutions have not been checked. Reports are welcome.
+
+## Removing
+
+Take `downloader_tumiki_pinedra.ini` off the card, then delete `pinedra/tumiki`, `pinedra/cores.d/tumiki.txt` and `_Pinedra Collection/TUMIKI Fighters.mgl`.
+
 ## What the patch changes
 - The D-pad works, Start pauses, Select leaves a paused game.
 - Scores are saved at each game over, first thing on leaving, and never half written.
@@ -33,3 +57,15 @@ Pinedra Collection's own `build.sh WORKDIR` first (runtime and the `pinedra-arm`
 
 ## Credits
 TUMIKI Fighters is by Kenta Cho, the version for D 2 and SDL2 by M-HT, libBulletML by shinichiro.h. Pinedra GPU and Pinedra Collection are by catallo and their contributors. See `LICENSE-TUMIKI-Fighters.txt` and `LICENSES-libraries.txt`. The port was made by sukoshi1507.
+
+## En français
+
+Portage non officiel de TUMIKI Fighters sur MiSTer. Il faut Pinedra Collection déjà installé. Le jeu est gratuit et fourni.
+
+1. Mets [`downloader_tumiki_pinedra.ini`](https://github.com/sukoshi1507/tumiki-pinedra/releases/latest/download/downloader_tumiki_pinedra.ini) à la racine de la carte SD, à côté de `downloader.ini`.
+2. Lance `update_all`.
+3. Dans le menu du MiSTer : **Pinedra Collection**, puis **TUMIKI Fighters**.
+
+Sans `update_all`, décompresse le zip de la dernière version à la racine de la carte SD.
+
+A ou Y tire, B ou X ralentit et replie les morceaux collés, Start met en pause, Select pendant la pause revient au titre.
