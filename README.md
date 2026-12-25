@@ -39,7 +39,10 @@ An extra plane comes at 200,000 points, then at 500,000 and every 500,000 after 
 
 ## Tested
 
-Early version: on one MiSTer it starts, loads its barrages and closes properly. The pad, the first stage and the saved scores were checked with the PC build. How smooth it is in play, other MiSTers, processor speeds, 15 kHz CRTs and resolutions have not been checked. Reports are welcome.
+On one MiSTer at 640 × 480, an automated test with a virtual controller started a game,
+paused it and returned to the title. The test played the first stage.
+The test used a simulated clock. Physical controls, sound quality and smoothness during
+busy scenes still need a playtest. The PC build also passed the controller and save-file checks.
 
 ## Removing
 
@@ -47,7 +50,9 @@ Take `downloader_tumiki_pinedra.ini` off the card, then delete `pinedra/tumiki`,
 
 ## What the patch changes
 - The D-pad works, Start pauses, Select leaves a paused game.
-- Scores are saved at each game over, first thing on leaving, and never half written.
+- The game saves the ranking at game over and after the final bonus, before the ending animation.
+  Returning to the title after a victory does not enter the same score twice.
+- Incomplete ranking files and invalid stage numbers fall back to the default ranking.
 - A shorter sound buffer.
 
 `bulletml_d.cpp` is new: the C functions through which the game, in D, uses the C++ library libBulletML.

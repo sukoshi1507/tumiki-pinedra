@@ -1,16 +1,38 @@
 diff --git i/sources/src/abagames/tf/gamemanager.d w/sources/src/abagames/tf/gamemanager.d
-index 5f632a7..96168a2 100644
+index 5f632a7..71dd4e5 100644
 --- i/sources/src/abagames/tf/gamemanager.d
 +++ w/sources/src/abagames/tf/gamemanager.d
-@@ -252,6 +252,7 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+@@ -200,6 +200,7 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+     state = State.END_GAME;
+     ship.backToHome();
+     addScore(left * leftBonus, ship.pos);
++    saveResult(); // Do not wait for the ending animation to finish.
+     left = 0;
+     credit = 0;
+     letters.add("MISSION COMPLETED!", 110, 400, 12, 500, 1);
+@@ -244,14 +245,20 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+     SoundManager.playBgm(SoundManager.Bgm.STG1 + si);
+   }
+ 
++  private void saveResult() {
++    prefManager.setHiScore(score, stage);
++    prefManager.save();
++  }
++
+   public void startGameover() {
++    if (state != State.END_GAME && state != State.GAMEOVER)
++      saveResult();
+     state = State.GAMEOVER;
+     setScreenShake(0, 0);
+     letters.clear();
+     interval = mainLoop.INTERVAL_BASE;
      mainLoop.interval = cast(int) interval;
      cnt = 0;
-     prefManager.setHiScore(score, stage);
-+    prefManager.save(); // Keep the scores when the game is ended from outside.
+-    prefManager.setHiScore(score, stage);
      Music.fadeMusic();
  
      version (PANDORA) {
-@@ -404,7 +405,7 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+@@ -404,7 +411,7 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
  	Music.fadeMusic();
        }
      }
@@ -19,7 +41,7 @@ index 5f632a7..96168a2 100644
        if (!pPrsd) {
  	pPrsd = true;
  	if (state == State.IN_GAME)
-@@ -479,7 +480,11 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+@@ -479,7 +486,11 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
  
    private void movePause() {
      pauseCnt++;
@@ -33,19 +55,20 @@ index 5f632a7..96168a2 100644
  	pPrsd = true;
  	resumePause();
 diff --git i/sources/src/abagames/tf/prefmanager.d w/sources/src/abagames/tf/prefmanager.d
-index b894004..b494042 100644
+index b894004..5e1a409 100644
 --- i/sources/src/abagames/tf/prefmanager.d
 +++ w/sources/src/abagames/tf/prefmanager.d
-@@ -6,6 +6,8 @@
+@@ -6,6 +6,9 @@
  module abagames.tf.prefmanager;
  
  private import std.stdio;
++private import abagames.tf.stagemanager: StageManager;
 +private import std.file: rename;
 +private import std.process: environment;
  private import abagames.util.prefmanager;
  
  /**
-@@ -19,6 +21,11 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
+@@ -19,6 +22,11 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
    static const int DEFAULT_HISCORE = 10000;
    RankingItem[RANKING_NUM] ranking;
  
@@ -57,16 +80,19 @@ index b894004..b494042 100644
    public this() {
      foreach (ref RankingItem ri; ranking)
        ri = new RankingItem;
-@@ -37,7 +44,7 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
+@@ -37,8 +45,9 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
      scope File fd;
      try {
        int[1] read_data;
 -      fd.open(PREF_FILE);
+-      fd.rawRead(read_data);
 +      fd.open(prefFile());
-       fd.rawRead(read_data);
++      if (fd.rawRead(read_data).length != read_data.length)
++        throw new Exception("Incomplete save data");
        if (read_data[0] != VERSION_NUM)
  	throw new Exception("Wrong version num");
-@@ -51,15 +58,18 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
+       foreach (RankingItem ri; ranking)
+@@ -51,15 +60,18 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
    }
  
    public void save() {
@@ -88,6 +114,20 @@ index b894004..b494042 100644
      }
    }
  
+@@ -97,8 +109,12 @@ public class RankingItem {
+ 
+   public void load(File fd) {
+     int[2] read_data;
+-    fd.rawRead(read_data);
++    if (fd.rawRead(read_data).length != read_data.length)
++      throw new Exception("Incomplete save data");
+     score = read_data[0];
+     stage = read_data[1];
++    // STAGE_NUM denotes a completed game.
++    if (score < 0 || stage < 0 || stage > StageManager.STAGE_NUM)
++      throw new Exception("Invalid ranking entry");
+   }
+ }
 diff --git i/sources/src/abagames/util/sdl/mainloop.d w/sources/src/abagames/util/sdl/mainloop.d
 index fa54a09..224149f 100644
 --- i/sources/src/abagames/util/sdl/mainloop.d
