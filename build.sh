@@ -35,7 +35,7 @@ for f in /w/tumiki-bulletml/bulletml_d.cpp $B/bulletmlparser-tinyxml.cpp $B/bull
         -I$B -c -o $O/xx_$(basename $f .cpp).o $f
 done
 arm-linux-gnueabihf-gdc-10 $ARCH -o $O/tumiki $O/*.o -Wl,--gc-sections -static-libphobos -static-libgcc \
-    -L/w/runtime/lib -Wl,-rpath-link,/w/runtime/lib -lGL -lSDL2_mixer -lSDL2 -Wl,-Bstatic -lstdc++ -Wl,-Bdynamic
+    -L/w/runtime/lib -Wl,-rpath-link,/w/runtime/lib -lGL -lSDL2_mixer -lSDL2 "$(arm-linux-gnueabihf-g++ -print-file-name=libstdc++.a)"
 arm-linux-gnueabihf-strip $O/tumiki
 '
 C=$W/tumiki-card G=$W/tumiki-card/pinedra/tumiki
