@@ -43,8 +43,7 @@ An extra plane comes at 200,000 points, then at 500,000 and every 500,000 after 
 
 On one MiSTer at 640 × 480, an automated test with a virtual controller started a game,
 paused it and returned to the title. The test played the first stage.
-The test used a simulated clock. Physical controls, sound quality and smoothness during
-busy scenes still need a playtest. The PC build also passed the controller and save-file checks.
+The test used a simulated clock. It was then played on the same MiSTer with a gamepad: controls, sound, smoothness and saved scores were fine. The PC build also passed the controller and save-file checks.
 
 ## Removing
 
