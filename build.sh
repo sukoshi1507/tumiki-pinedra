@@ -7,6 +7,7 @@
 # tumiki-pinedra.patch (see README.md). libBulletML: the sources in github.com/ledyba/noiz2sa at 15a7392,
 # which the game calls through bulletml_d.cpp.
 # Out: WORKDIR/tumiki-card/, the files as they go onto the MiSTer's card.
+# With COLLECTION=1: WORKDIR/tumiki-mister/, the program alone for Pinedra Collection.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(cd "${1:?WORKDIR}" && pwd)
@@ -23,7 +24,7 @@ git -C "$W/tumiki-bulletml" fetch -q --depth 1 https://github.com/ledyba/noiz2sa
 git -C "$W/tumiki-bulletml" checkout -q FETCH_HEAD
 cp "$HERE/bulletml_d.cpp" "$W/tumiki-bulletml/"
 
-docker run --rm -u "$(id -u):$(id -g)" -v "$W:/w" -w /w/tumiki-src/sources pinedra-arm-d bash -euo pipefail -c '
+docker run --rm --network none -u "$(id -u):$(id -g)" -v "$W:/w" -w /w/tumiki-src/sources pinedra-arm-d bash -euo pipefail -c '
 ARCH="-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard" O=/w/tumiki-obj
 export FLAGS="-O2 -frelease -fdata-sections -ffunction-sections -fno-section-anchors $ARCH -Iimport -Isrc -fversion=BindSDL_Static -fversion=SDL_201 -fversion=SDL_Mixer_202"
 find import src -name "*.d" | xargs -P "$(nproc)" -I{} sh -c "arm-linux-gnueabihf-gdc-10 \$FLAGS -c -o $O/\$(echo {} | tr / _).o {}"
@@ -38,6 +39,14 @@ arm-linux-gnueabihf-gdc-10 $ARCH -o $O/tumiki $O/*.o -Wl,--gc-sections -static-l
     -L/w/runtime/lib -Wl,-rpath-link,/w/runtime/lib -lGL -lSDL2_mixer -lSDL2 "$(arm-linux-gnueabihf-g++ -print-file-name=libstdc++.a)"
 arm-linux-gnueabihf-strip $O/tumiki
 '
+# Collection installs the player's assets separately and generates the menu entry.
+if [[ ${COLLECTION:-0} == 1 ]]; then
+    G="$W/tumiki-mister"
+    mkdir "$G"
+    cp "$W/tumiki-obj/tumiki" "$HERE/run.sh" "$HERE/VERSION" "$HERE/LICENSE-TUMIKI-Fighters.txt" "$HERE/LICENSES-libraries.txt" "$G/"
+    chmod +x "$G/run.sh" "$G/tumiki"
+    exit 0
+fi
 C=$W/tumiki-card G=$W/tumiki-card/pinedra/tumiki
 rm -rf "$C"
 mkdir -p "$G/data" "$C/pinedra/cores.d" "$C/_Pinedra Collection"
